@@ -45,7 +45,7 @@ val sampleItems = listOf(
     ListItem(
         id = 1,
         title = "Мышь - 1",
-        description = "Мышка - лариска",
+        description = "Мышка - лариска\n And also I want to test eng letters",
         imageRes = R.drawable.mouse
     ),
     ListItem(
@@ -103,7 +103,7 @@ fun ListItemCard(
 ) {
     Card(
         modifier = modifier.fillMaxWidth(),
-        shape = RoundedCornerShape(12.dp),
+        shape = MaterialTheme.shapes.medium,
         elevation = CardDefaults.cardElevation(defaultElevation = 4.dp)
     ) {
         Row(
