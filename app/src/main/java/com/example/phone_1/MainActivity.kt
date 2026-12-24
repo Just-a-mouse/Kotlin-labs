@@ -8,13 +8,13 @@ import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
 import androidx.compose.material3.Scaffold
+import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.ColorFilter
-import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.example.phone_1.ui.theme.Phone_1Theme
@@ -27,8 +27,8 @@ class MainActivity : ComponentActivity() {
             Phone_1Theme {
                 Scaffold(modifier = Modifier.fillMaxSize()) { innerPadding ->
                     Column(modifier = Modifier.padding(innerPadding)) {
-                        Task1()
-                        Task2()
+                        ContactsColumn()
+                        ContactRow()
                     }
                 }
             }
@@ -37,45 +37,100 @@ class MainActivity : ComponentActivity() {
 }
 
 @Composable
-fun Task1() {
-    Box(
-        modifier = Modifier
-            .size(240.dp, 120.dp)
-            .background(Color.Black),
-        contentAlignment = Alignment.TopEnd
+fun ContactItem(
+    name: String,
+    patronymic: String,
+    surname: String,
+    phone: String,
+    address: String,
+    modifier: Modifier = Modifier
+) {
+    Column(
+        modifier = modifier
+            .fillMaxWidth()
+            .background(Color.LightGray)
+            .padding(8.dp),
+        horizontalAlignment = Alignment.CenterHorizontally
     ) {
-        Image(
-            painter = painterResource(R.drawable.circle),
-            contentDescription = null
-        )
+        Text("Имя: $name")
+        Text("Отчество: $patronymic")
+        Text("Фамилия: $surname")
+        Text("Мобильный телефон: $phone")
+        Text("Адрес: $address", textAlign = TextAlign.Center)
     }
 }
 
 @Composable
-fun Task2() {
-    Box(
+fun ContactsColumn() {
+    Column(
         modifier = Modifier
-            .size(240.dp, 120.dp)
-            .background(Color.Blue),
-        contentAlignment = Alignment.Center
+            .fillMaxWidth()
+            .padding(8.dp),
+        verticalArrangement = Arrangement.spacedBy(8.dp)
     ) {
+        ContactItem(
+            "Евгений", "Андреевич", "Лукашин",
+            "+7 495 495 95 95",
+            "г. Москва, 3-я улица Строителей, д. 25, кв. 12"
+        )
+        ContactItem(
+            "Василий", "Иванович", "Чапаев",
+            "+7 495 495 95 95",
+            "Ивановская область, дер. Круглое, д. 4"
+        )
+        ContactItem(
+            "Людмила", "Прокофьевна", "Калугина",
+            "+7 495 765 15 70",
+            "г. Москва, ул. Новокузнецкая, д. 41, кв. 216"
+        )
+    }
+}
+
+
+@Composable
+fun ContactRow() {
+    Row(
+        modifier = Modifier
+            .fillMaxWidth()
+            .padding(8.dp)
+            .background(Color.LightGray)
+            .padding(8.dp),
+        verticalAlignment = Alignment.CenterVertically
+    ) {
+        Column(
+            modifier = Modifier.weight(1f),
+            horizontalAlignment = Alignment.CenterHorizontally
+        ) {
+            Text("Имя: Евгений")
+            Text("Отчество: Андреевич")
+            Text("Фамилия: Лукашин")
+            Text("Мобильный телефон: +7 495 495 95 95")
+            Text(
+                "Адрес: г. Москва, 3-я улица Строителей, д. 25, кв. 12",
+                textAlign = TextAlign.Center
+            )
+        }
         Image(
             painter = painterResource(R.drawable.circle),
             contentDescription = null,
-            modifier = Modifier.fillMaxSize(),
-            contentScale = ContentScale.FillBounds,
-            colorFilter = ColorFilter.tint(Color(0xFF800080))
+            modifier = Modifier.size(24.dp)
         )
     }
 }
 
-@Preview(showBackground = true)
+// Превью для проверки
+@Preview(showBackground = true, name = "ContactsColumnPreview")
 @Composable
-fun ScreenPreview() {
+fun ContactsColumnPreview() {
     Phone_1Theme {
-        Column {
-            Task1()
-            Task2()
-        }
+        ContactsColumn()
+    }
+}
+
+@Preview(showBackground = true, name = "ContactRowPreview")
+@Composable
+fun ContactRowPreview() {
+    Phone_1Theme {
+        ContactRow()
     }
 }
