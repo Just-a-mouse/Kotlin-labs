@@ -1,90 +1,101 @@
 package com.example.phone_1
 
+import android.os.Bundle
+import android.widget.Toast
+import androidx.activity.ComponentActivity
+import androidx.activity.compose.setContent
 import androidx.compose.foundation.layout.*
 import androidx.compose.material3.Button
-import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Text
 import androidx.compose.runtime.*
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
+import kotlin.random.Random
 
-@Composable
-fun WaterTracker() {
-    var waterCount by remember { mutableStateOf(100) }
+data class Cart(
+    val products: List<Product>
+)
 
-    var daysStreak by remember { mutableStateOf(0) }
+data class Product(
+    val id: Int,
+    val name: String,
+    val price: Int
+)
 
-    Column(
-        modifier = Modifier
-            .fillMaxSize()
-            .padding(16.dp),
-        horizontalAlignment = Alignment.CenterHorizontally
-    ) {
-        Text(
-            text = "Трекер воды",
-            fontSize = 32.sp,
-            fontWeight = FontWeight.Bold,
-            color = primaryColor
-        )
+class MainActivity : ComponentActivity() {
+    override fun onCreate(savedInstanceState: Bundle?) {
+        super.onCreate(savedInstanceState)
+        setContent {
+            ShoppingCartScreen()
+        }
+    }
 
-        Spacer(modifier = Modifier.height(48.dp))
+    @Composable
+    fun ShoppingCartScreen() {
+        val context = LocalContext.current
 
-        // добавлен параметр text
-        Text(
-            text = "$waterCount мл",
-            fontSize = 48.sp,
-            fontWeight = FontWeight.Bold,
-            color = secondaryColor
-        )
-
-        Spacer(modifier = Modifier.height(16.dp))
-
-        //+= 250 вместо = 250
-        Button(
-            colors = ButtonDefaults.buttonColors(containerColor = primaryColor),
-            onClick = { waterCount += 250 }
-        ) {
-            Text(
-                text = "+250 мл",
-                fontSize = 18.sp,
-                fontWeight = FontWeight.Bold,
-                color = buttonTextColor
+        var products by remember {
+            mutableStateOf(
+                listOf(
+                    Product(0, "Товар #1", 100),
+                    Product(1, "Товар #2", 150),
+                    Product(2, "Товар #3", 56)
+                )
             )
         }
 
-        Spacer(modifier = Modifier.height(16.dp))
+        val totalSum = products.sumOf { it.price }
+        val productSize = products.size
 
-        // Новая кнопка завершения дня
-        Button(
-            colors = ButtonDefaults.buttonColors(containerColor = primaryColor),
-            onClick = {
-                if (waterCount >= 1500) {
-                    daysStreak += 1
-                } else {
-                    daysStreak = 0
-                }
-                waterCount = 0
+        Column(modifier = Modifier.padding(16.dp)) {
+            for (product in products) {
+                Text(text = "${product.name} - ${product.price} рублей")
             }
-        ) {
-            Text(
-                text = "Завершить день",
-                fontSize = 18.sp,
-                fontWeight = FontWeight.Bold,
-                color = buttonTextColor
-            )
+
+            Spacer(modifier = Modifier.height(10.dp))
+            Text(text = "Товаров на сумму: $totalSum рублей")
+
+            AddProductSection {
+                val newProduct = Product(
+                    id = products.size,
+                    name = "Товар #${products.size + 1}",
+                    price = Random.nextInt(0, 100)
+                )
+                products = products + newProduct
+
+                // Проверяем сумму уже после добавления товара
+                if (products.sumOf { it.price } > 500) {
+                    Toast.makeText(context, "Доставка бесплатная!", Toast.LENGTH_SHORT).show()
+                }
+            }
+
+            RemoveProductSection(
+                hasProducts = productSize > 0
+            ) {
+                products = products.dropLast(1)
+            }
         }
+    }
 
-        Spacer(modifier = Modifier.height(24.dp))
+    @Composable
+    fun AddProductSection(
+        onAdd: () -> Unit
+    ) {
+        Button(onClick = onAdd) {
+            Text(text = "Добавить товар")
+        }
+    }
 
-        Text(
-            text = "Дней подряд (1500 мл и больше): $daysStreak",
-            fontSize = 18.sp,
-            fontWeight = FontWeight.Medium,
-            color = secondaryColor
-        )
+    @Composable
+    fun RemoveProductSection(
+        hasProducts: Boolean,
+        onRemove: () -> Unit
+    ) {
+        if (hasProducts) {
+            Button(onClick = onRemove) {
+                Text(text = "Удалить товар")
+            }
+        }
     }
 }
