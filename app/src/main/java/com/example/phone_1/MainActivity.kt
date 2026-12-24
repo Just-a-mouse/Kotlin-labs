@@ -1,136 +1,90 @@
 package com.example.phone_1
 
-import android.os.Bundle
-import androidx.activity.ComponentActivity
-import androidx.activity.compose.setContent
-import androidx.activity.enableEdgeToEdge
-import androidx.compose.foundation.Image
-import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
-import androidx.compose.material3.Scaffold
+import androidx.compose.material3.Button
+import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Text
-import androidx.compose.runtime.Composable
+import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.res.painterResource
-import androidx.compose.ui.text.style.TextAlign
-import androidx.compose.ui.tooling.preview.Preview
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
-import com.example.phone_1.ui.theme.Phone_1Theme
-
-class MainActivity : ComponentActivity() {
-    override fun onCreate(savedInstanceState: Bundle?) {
-        super.onCreate(savedInstanceState)
-        enableEdgeToEdge()
-        setContent {
-            Phone_1Theme {
-                Scaffold(modifier = Modifier.fillMaxSize()) { innerPadding ->
-                    Column(modifier = Modifier.padding(innerPadding)) {
-                        ContactsColumn()
-                        ContactRow()
-                    }
-                }
-            }
-        }
-    }
-}
+import androidx.compose.ui.unit.sp
 
 @Composable
-fun ContactItem(
-    name: String,
-    patronymic: String,
-    surname: String,
-    phone: String,
-    address: String,
-    modifier: Modifier = Modifier
-) {
+fun WaterTracker() {
+    var waterCount by remember { mutableStateOf(100) }
+
+    var daysStreak by remember { mutableStateOf(0) }
+
     Column(
-        modifier = modifier
-            .fillMaxWidth()
-            .background(Color.LightGray)
-            .padding(8.dp),
+        modifier = Modifier
+            .fillMaxSize()
+            .padding(16.dp),
         horizontalAlignment = Alignment.CenterHorizontally
     ) {
-        Text("Имя: $name")
-        Text("Отчество: $patronymic")
-        Text("Фамилия: $surname")
-        Text("Мобильный телефон: $phone")
-        Text("Адрес: $address", textAlign = TextAlign.Center)
-    }
-}
-
-@Composable
-fun ContactsColumn() {
-    Column(
-        modifier = Modifier
-            .fillMaxWidth()
-            .padding(8.dp),
-        verticalArrangement = Arrangement.spacedBy(8.dp)
-    ) {
-        ContactItem(
-            "Евгений", "Андреевич", "Лукашин",
-            "+7 495 495 95 95",
-            "г. Москва, 3-я улица Строителей, д. 25, кв. 12"
+        Text(
+            text = "Трекер воды",
+            fontSize = 32.sp,
+            fontWeight = FontWeight.Bold,
+            color = primaryColor
         )
-        ContactItem(
-            "Василий", "Иванович", "Чапаев",
-            "+7 495 495 95 95",
-            "Ивановская область, дер. Круглое, д. 4"
-        )
-        ContactItem(
-            "Людмила", "Прокофьевна", "Калугина",
-            "+7 495 765 15 70",
-            "г. Москва, ул. Новокузнецкая, д. 41, кв. 216"
-        )
-    }
-}
 
+        Spacer(modifier = Modifier.height(48.dp))
 
-@Composable
-fun ContactRow() {
-    Row(
-        modifier = Modifier
-            .fillMaxWidth()
-            .padding(8.dp)
-            .background(Color.LightGray)
-            .padding(8.dp),
-        verticalAlignment = Alignment.CenterVertically
-    ) {
-        Column(
-            modifier = Modifier.weight(1f),
-            horizontalAlignment = Alignment.CenterHorizontally
+        // добавлен параметр text
+        Text(
+            text = "$waterCount мл",
+            fontSize = 48.sp,
+            fontWeight = FontWeight.Bold,
+            color = secondaryColor
+        )
+
+        Spacer(modifier = Modifier.height(16.dp))
+
+        //+= 250 вместо = 250
+        Button(
+            colors = ButtonDefaults.buttonColors(containerColor = primaryColor),
+            onClick = { waterCount += 250 }
         ) {
-            Text("Имя: Евгений")
-            Text("Отчество: Андреевич")
-            Text("Фамилия: Лукашин")
-            Text("Мобильный телефон: +7 495 495 95 95")
             Text(
-                "Адрес: г. Москва, 3-я улица Строителей, д. 25, кв. 12",
-                textAlign = TextAlign.Center
+                text = "+250 мл",
+                fontSize = 18.sp,
+                fontWeight = FontWeight.Bold,
+                color = buttonTextColor
             )
         }
-        Image(
-            painter = painterResource(R.drawable.circle),
-            contentDescription = null,
-            modifier = Modifier.size(24.dp)
+
+        Spacer(modifier = Modifier.height(16.dp))
+
+        // Новая кнопка завершения дня
+        Button(
+            colors = ButtonDefaults.buttonColors(containerColor = primaryColor),
+            onClick = {
+                if (waterCount >= 1500) {
+                    daysStreak += 1
+                } else {
+                    daysStreak = 0
+                }
+                waterCount = 0
+            }
+        ) {
+            Text(
+                text = "Завершить день",
+                fontSize = 18.sp,
+                fontWeight = FontWeight.Bold,
+                color = buttonTextColor
+            )
+        }
+
+        Spacer(modifier = Modifier.height(24.dp))
+
+        Text(
+            text = "Дней подряд (1500 мл и больше): $daysStreak",
+            fontSize = 18.sp,
+            fontWeight = FontWeight.Medium,
+            color = secondaryColor
         )
-    }
-}
-
-// Превью для проверки
-@Preview(showBackground = true, name = "ContactsColumnPreview")
-@Composable
-fun ContactsColumnPreview() {
-    Phone_1Theme {
-        ContactsColumn()
-    }
-}
-
-@Preview(showBackground = true, name = "ContactRowPreview")
-@Composable
-fun ContactRowPreview() {
-    Phone_1Theme {
-        ContactRow()
     }
 }
